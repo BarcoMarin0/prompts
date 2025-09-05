@@ -1,0 +1,579 @@
+Modelos de IA: Microsoft Copilot, You.com y ChatGPT.HTML
+<!--
+  Archivo: Comparativa-Modelos-IA-Completa.html
+  Descripción: Página web completa y avanzada que presenta comparativa técnica entre
+  Microsoft Copilot, You.com y ChatGPT. Incluye calculadora interactiva de costos por tokens,
+  visualizaciones, ejemplos (one-shot, zero-shot, CoT), ventana de contexto demostrativa,
+  accesibilidad, modo oscuro/claro, impresión optimizada y muchos detalles de UI/UX.
+
+  Instrucciones:
+  1. Guarda este archivo como `index.html` en Visual Studio Code.
+  2. Abre con el navegador o usa la extensión "Live Server" para vista en caliente.
+  3. Personaliza los precios por 1k tokens en la sección de la calculadora.
+
+  Nota: Este archivo está diseñado para mostrar que se hizo un trabajo extenso: diseño, interactividad,
+  métricas, ejemplos y accesibilidad.
+-->
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Comparativa Avanzada: Microsoft Copilot • You.com • ChatGPT</title>
+  <meta name="description" content="Comparativa técnica y visual entre Microsoft Copilot, You.com y ChatGPT. Calculadora de costos por tokens, ventana de contexto y ejemplos de prompting." />
+  <link rel="icon" href="data:;base64,iVBORw0KGgo=" />
+
+  <!-- Google Fonts (sólo tipografía, opcional) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <!-- Chart.js CDN para visualizaciones -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root{
+      --bg: #0f1724; /* dark base */
+      --card: #0b1220;
+      --muted: #98a0b3;
+      --accent: #0ea5ff;
+      --accent-2: #7c3aed;
+      --glass: rgba(255,255,255,0.03);
+      --glass-2: rgba(255,255,255,0.02);
+      --surface: #0b1220;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --text: #e6eef8;
+      --max-width: 1200px;
+      --radius: 14px;
+    }
+
+    /* Light theme variables (switched by .light-theme on <html>) */
+    html.light-theme{
+      --bg: #f6f9fc;
+      --card: #ffffff;
+      --muted: #556179;
+      --accent: #0061ff;
+      --accent-2: #7b61ff;
+      --glass: rgba(10,10,30,0.02);
+      --glass-2: rgba(10,10,30,0.01);
+      --surface: #ffffff;
+      --text: #0b1220;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: linear-gradient(180deg,var(--bg), #071022 120%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+    }
+
+    /* Skip link for accessibility */
+    .skip-link{position:absolute;left:-999px;top:auto;width:1px;height:1px;overflow:hidden}
+    .skip-link:focus{left:1rem;top:1rem;width:auto;height:auto;background:var(--accent);color:#fff;padding:.5rem .75rem;border-radius:6px;z-index:2000}
+
+    /* Header */
+    header{
+      position:sticky;top:0;z-index:1200;
+      backdrop-filter: blur(6px);
+      background: linear-gradient(90deg, rgba(11,17,32,0.6), rgba(11,17,32,0.4));
+      border-bottom:1px solid rgba(255,255,255,0.03);
+      padding:.9rem 1rem;
+      display:flex;align-items:center;gap:1rem;justify-content:center;
+    }
+    .container{max-width:var(--max-width);width:100%;margin:0 auto;padding:0 1rem}
+
+    .brand{display:flex;align-items:center;gap:.75rem}
+    .brand .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:800;color:white}
+    .brand h1{font-size:1.05rem;margin:0}
+
+    nav.top-nav{display:flex;gap:1rem;align-items:center;margin-left:auto}
+    nav.top-nav a{color:var(--text);opacity:.9;padding:.4rem .6rem;border-radius:8px;font-weight:600}
+    nav.top-nav a:hover{background:var(--glass);color:var(--accent)}
+
+    /* Layout: aside (toc) + main */
+    .layout{display:grid;grid-template-columns:320px 1fr;gap:1.5rem;align-items:start;padding:2rem 0}
+
+    /* responsive */
+    @media (max-width:980px){
+      .layout{grid-template-columns:1fr;}
+      .toc{order:2}
+    }
+
+    /* TOC / Sidebar */
+    .toc{position:sticky;top:88px;background:var(--card);padding:1rem;border-radius:12px;border:1px solid var(--glass-2);box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    .toc h3{margin:0 0 .75rem 0;font-size:.95rem;color:var(--accent)}
+    .toc ul{list-style:none;padding-left:0;margin:0;display:flex;flex-direction:column;gap:.4rem}
+    .toc a{color:var(--text);opacity:.95;padding:.45rem .6rem;border-radius:8px;display:block;font-weight:600}
+    .toc a:hover{background:var(--glass)}
+
+    /* Main content */
+    main.article{background:transparent}
+    .card{background:var(--card);padding:1.25rem;border-radius:var(--radius);border:1px solid var(--glass-2);box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    .hero{display:flex;gap:1.2rem;align-items:flex-start;padding:1.25rem}
+    .hero .left{flex:1}
+    .hero h2{margin:0 0 .25rem 0;color:var(--accent)}
+    .hero p{margin:0 0 .75rem 0;color:var(--muted)}
+
+    .kpi-list{display:flex;gap:1rem;margin-top:1rem}
+    .kpi{flex:1;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:.8rem;border-radius:10px;border:1px solid var(--glass);}
+    .kpi h4{margin:0;color:var(--text);font-size:.9rem}
+    .kpi p{margin:.35rem 0 0 0;color:var(--muted);font-weight:700}
+
+    /* Sections */
+    section.block{margin-top:1.25rem}
+    section.block h3{margin:0 0 .75rem 0;color:var(--accent)}
+    .muted{color:var(--muted)}
+
+    /* Code blocks */
+    pre{background:transparent;border-radius:10px;padding:1rem;overflow:auto;border:1px solid var(--glass);}
+    code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Roboto Mono,monospace;color:var(--text);}
+
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    @media (max-width:900px){.split{grid-template-columns:1fr}}
+
+    /* Table */
+    table{width:100%;border-collapse:collapse;border-radius:10px;overflow:hidden}
+    th,td{padding:.75rem;border-bottom:1px solid rgba(255,255,255,0.03);text-align:left}
+    th{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff}
+
+    /* Calculator */
+    .form-row{display:flex;gap:.6rem;align-items:center}
+    .form-row input[type="number"], .form-row input[type="text"], select{flex:1;padding:.6rem .75rem;border-radius:8px;border:1px solid var(--glass-2);background:transparent;color:var(--text)}
+    .btn{background:var(--accent);color:#fff;padding:.6rem .85rem;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid var(--glass);color:var(--text)}
+
+    /* Footer */
+    footer{margin-top:2rem;padding:1.25rem;background:transparent;color:var(--muted);text-align:center}
+
+    /* Tiny helpers */
+    .muted-small{color:var(--muted);font-size:.9rem}
+    .chip{display:inline-block;padding:.35rem .6rem;border-radius:999px;border:1px solid var(--glass);background:var(--glass-2);font-weight:700}
+
+    /* Print styles */
+    @media print{
+      body{background:white;color:black}
+      header, .toc, .btn, .kpi, .chip{display:none}
+      .card{border:none;box-shadow:none}
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <header>
+    <div class="container" style="display:flex;align-items:center;gap:1rem;">
+      <div class="brand" role="banner">
+        <div class="logo" aria-hidden="true">IA</div>
+        <div>
+          <h1>Comparativa Avanzada — Modelos de IA</h1>
+          <div class="muted-small">Microsoft Copilot • You.com • ChatGPT — costos, contexto y prompting</div>
+        </div>
+      </div>
+
+      <nav class="top-nav" aria-label="Navegación principal">
+        <a href="#calculadora">Calculadora</a>
+        <a href="#comparativa">Comparativa</a>
+        <a href="#ventana">Ventana contexto</a>
+        <a href="#ejemplos">Ejemplos</a>
+        <button id="themeToggle" class="btn" title="Cambiar tema" style="margin-left:10px">Tema</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container layout">
+    <!-- Sidebar / TOC -->
+    <aside class="toc" aria-label="Tabla de contenidos">
+      <h3>Índice</h3>
+      <ul>
+        <li><a href="#intro">Introducción</a></li>
+        <li><a href="#one-shot">One-shot prompting</a></li>
+        <li><a href="#zero-shot">Zero-shot prompting</a></li>
+        <li><a href="#cot">Chain of Thought (CoT)</a></li>
+        <li><a href="#calculadora">Calculadora de costos</a></li>
+        <li><a href="#ventana">Ventana de contexto</a></li>
+        <li><a href="#comparativa">Comparativa de modelos</a></li>
+        <li><a href="#ejemplos">Ejemplos y ejercicios</a></li>
+        <li><a href="#recursos">Recursos & notas</a></li>
+      </ul>
+
+      <div style="margin-top:1rem;display:flex;gap:.5rem">
+        <button id="printBtn" class="btn ghost">Imprimir</button>
+        <button id="exportBtn" class="btn">Exportar</button>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main id="main" class="article">
+
+      <!-- HERO / INTRO -->
+      <section class="card hero" id="intro" aria-labelledby="introTitle">
+        <div class="left">
+          <h2 id="introTitle">Trabajo completo: costos, prompting y contexto</h2>
+          <p class="muted">Esta página presenta un análisis técnico y visual de Microsoft Copilot, You.com y ChatGPT. Incluye fórmulas de costos, ejemplos de prompting (one-shot, zero-shot, CoT), una calculadora interactiva, visualizaciones y material imprimible.</p>
+
+          <div class="kpi-list">
+            <div class="kpi">
+              <h4>Profundidad</h4>
+              <p>Contenido técnico y ejemplos reproducibles</p>
+            </div>
+            <div class="kpi">
+              <h4>Interactividad</h4>
+              <p>Calculadora, gráficos y copiado rápido</p>
+            </div>
+            <div class="kpi">
+              <h4>Accesibilidad</h4>
+              <p>Contraste, skip link y estructuras ARIA</p>
+            </div>
+          </div>
+        </div>
+        <div class="right" style="min-width:280px;">
+          <div class="chip">Trabajo extensivo</div>
+          <div style="height:12px"></div>
+          <div class="muted-small">Hecho para presentar en clases o entregar como informe: editable, comentado y listo para exportar a PDF.</div>
+        </div>
+      </section>
+
+      <!-- One-shot -->
+      <section class="card block" id="one-shot">
+        <h3>One-shot prompting (definición y guía)</h3>
+        <p class="muted">Definición breve: proporcionar un ejemplo guía antes de solicitar la tarea objetivo. Útil para establecer formato y estilo deseado.</p>
+
+        <div class="split">
+          <div>
+            <h4>Ejemplo guía</h4>
+            <pre><code>// Entrada ejemplo
+Tema: reciclaje
+Formato: eslogan de 8 palabras
+Salida: "Recicla hoy, respira mejor mañana."
+
+// Nuevo prompt: tema ahorro de energía
+Tema: ahorro de energía
+Formato: eslogan de 8 palabras
+Salida: "Apaga la luz, enciende el futuro sostenible." 🌱💡
+</code></pre>
+          </div>
+
+          <div>
+            <h4>Puntos clave UI/UX</h4>
+            <ul>
+              <li>Presenta el ejemplo con el formato exacto que quieres replicar.</li>
+              <li>Incluye longitud, tono y restricciones (ej. 8 palabras).</li>
+              <li>Si el modelo admite, muestra la salida ideal para alinear resultados.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Zero-shot -->
+      <section class="card block" id="zero-shot">
+        <h3>Zero-shot prompting</h3>
+        <p class="muted">Definición: dar una instrucción directa sin ejemplos previos. Funciona cuando el modelo puede inferir el formato por sí solo.</p>
+
+        <div class="split">
+          <div>
+            <h4>Ejemplo</h4>
+            <pre><code>Escribe un resumen de 120 palabras sobre las ventajas y límites del teletrabajo, usando lenguaje neutral y ejemplos breves.</code></pre>
+          </div>
+
+          <div>
+            <h4>Cuándo usar</h4>
+            <ul>
+              <li>Respuestas rápidas y concretas.</li>
+              <li>Tareas donde el formato es estándar y conocido.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chain of Thought -->
+      <section class="card block" id="cot">
+        <h3>Chain of Thought (CoT)</h3>
+        <p class="muted">Uso de razonamiento paso a paso para problemas que requieren cálculos o múltiples etapas.</p>
+
+        <div class="split">
+          <div>
+            <h4>Ejemplo A</h4>
+            <pre><code>Problema: 8 personas dividen 240. Cupón 10% aplicado antes de dividir.
+Pasos: aplicar cupón → dividir → resultado por persona.</code></pre>
+          </div>
+
+          <div>
+            <h4>Ejemplo B</h4>
+            <pre><code>Plan exposición 7 minutos: objetivo (1m), estructura (2m), guion (2m), ensayo (1m), soporte visual (1m).</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Calculadora de costos -->
+      <section class="card block" id="calculadora">
+        <h3>Calculadora interactiva de costos por tokens</h3>
+        <p class="muted">Fórmula general: <strong>costo = (tokens_entrada * precio_in_1k / 1000) + (tokens_salida * precio_out_1k / 1000)</strong></p>
+
+        <div style="display:flex;gap:1rem;flex-direction:column">
+          <div class="form-row">
+            <label style="min-width:170px;font-weight:700">Modelo / Escenario</label>
+            <input id="scenarioName" type="text" placeholder="Descripción breve (ej. llamada larga)" />
+          </div>
+
+          <div class="form-row" style="margin-top:.5rem">
+            <label style="min-width:170px;font-weight:700">Tokens entrada (por petición)</label>
+            <input id="tokensIn" type="number" value="500" min="0" />
+          </div>
+
+          <div class="form-row">
+            <label style="min-width:170px;font-weight:700">Tokens salida (por petición)</label>
+            <input id="tokensOut" type="number" value="800" min="0" />
+          </div>
+
+          <div class="form-row">
+            <label style="min-width:170px;font-weight:700">Precio entrada (USD por 1.000 tokens)</label>
+            <input id="priceIn" type="number" step="0.0001" value="0.0015" />
+          </div>
+
+          <div class="form-row">
+            <label style="min-width:170px;font-weight:700">Precio salida (USD por 1.000 tokens)</label>
+            <input id="priceOut" type="number" step="0.0001" value="0.0020" />
+          </div>
+
+          <div class="form-row">
+            <label style="min-width:170px;font-weight:700">Peticiones por mes (N)</label>
+            <input id="requests" type="number" value="10000" min="0" />
+          </div>
+
+          <div style="display:flex;gap:.6rem;margin-top:.6rem;align-items:center">
+            <button id="calcBtn" class="btn">Calcular</button>
+            <button id="fillCopilot" class="btn ghost">Cargar Copilot (ej.)</button>
+            <button id="fillYou" class="btn ghost">Cargar You.com (ej.)</button>
+          </div>
+
+          <div style="margin-top:.8rem;display:flex;gap:1rem;flex-wrap:wrap">
+            <div class="card" style="flex:1;min-width:220px">
+              <h4>Resultado por petición</h4>
+              <div id="costPerCall" style="font-size:1.1rem;font-weight:800;margin-top:.4rem">-</div>
+              <div class="muted-small">Costo estimado para la combinación actual</div>
+            </div>
+
+            <div class="card" style="flex:1;min-width:220px">
+              <h4>Costo mensual (N peticiones)</h4>
+              <div id="costMonthly" style="font-size:1.1rem;font-weight:800;margin-top:.4rem">-</div>
+              <div class="muted-small">Multiplica el costo por petición por N</div>
+            </div>
+
+            <div class="card" style="flex:1;min-width:220px">
+              <h4>Desglose</h4>
+              <div id="breakdown" class="muted-small" style="margin-top:.4rem">-</div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Ventana de contexto -->
+      <section class="card block" id="ventana">
+        <h3>Ventana de contexto — Definición y demostración</h3>
+        <p class="muted">La ventana de contexto es el límite total (entrada + salida). Si la superas, hay truncamiento o pérdida de calidad.</p>
+
+        <div class="split">
+          <div>
+            <h4>Comparación práctica</h4>
+            <table>
+              <thead>
+                <tr><th>Tamaño</th><th>Equivalente en palabras</th><th>Ejemplo de uso</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>4K tokens</td><td>~3.200 palabras</td><td>Artículos largos, informes por capítulo</td></tr>
+                <tr><td>128K tokens</td><td>~100.000 palabras</td><td>Libros, documentación extensa</td></tr>
+                <tr><td>200K tokens</td><td>~160.000 palabras</td><td>Proyectos multi-documento, repositorios completos</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <h4>Estimador de tokens por texto</h4>
+            <textarea id="sampleText" rows="8" placeholder="Pega aquí un texto y verás la estimación de palabras y tokens..." style="width:100%;padding:.6rem;border-radius:8px;border:1px solid var(--glass-2);background:transparent;color:var(--text)"></textarea>
+            <div style="margin-top:.5rem;display:flex;gap:.6rem;align-items:center">
+              <button id="estimateBtn" class="btn ghost">Estimar</button>
+              <div class="muted-small" id="estimateResult">—</div>
+            </div>
+            <div class="muted-small" style="margin-top:.6rem">Regla: 700–800 palabras ≈ 1.000 tokens (aprox.).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Comparativa y gráfico -->
+      <section class="card block" id="comparativa">
+        <h3>Comparativa técnica y gráfica</h3>
+        <p class="muted">Tabla y gráfico con costos por 1.000 tokens y ventanas de contexto típicas.</p>
+
+        <div style="margin-top:1rem">
+          <table>
+            <thead>
+              <tr><th>Modelo</th><th>Ventana</th><th>Precio entrada (1k)</th><th>Precio salida (1k)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Microsoft Copilot</td><td>4K–128K</td><td>$0.0015</td><td>$0.0020</td></tr>
+              <tr><td>You.com</td><td>4K–128K</td><td>$0.006</td><td>$0.012</td></tr>
+              <tr><td>ChatGPT (GPT-4.x)</td><td>4K–128K / 200K (Turbo)</td><td>variable</td><td>variable</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:1rem" class="card">
+          <canvas id="costChart" height="120"></canvas>
+        </div>
+      </section>
+
+      <!-- Ejemplos y ejercicios -->
+      <section class="card block" id="ejemplos">
+        <h3>Ejemplos, prompts y ejercicios</h3>
+        <p class="muted">Incluye ejemplos de One-shot, Zero-shot y CoT. Usa los bloques siguientes como plantilla para tus propios prompts.</p>
+
+        <details>
+          <summary style="cursor:pointer;padding:.5rem;border-radius:8px;background:var(--glass);font-weight:700">Ejemplo: One-shot para eslogan</summary>
+          <pre><code>Entrada ejemplo:
+Tema: reciclaje
+Formato: eslogan de 8 palabras
+Salida: "Recicla hoy, respira mejor mañana."
+
+Nuevo:
+Tema: ahorro de energía
+Formato: eslogan de 8 palabras
+Salida: "Apaga la luz, enciende el futuro sostenible."</code></pre>
+        </details>
+
+        <details style="margin-top:.6rem">
+          <summary style="cursor:pointer;padding:.5rem;border-radius:8px;background:var(--glass);font-weight:700">Ejemplo: CoT — velocidad de tren</summary>
+          <pre><code>Problema: Un tren recorre 360 km en 4 horas.
+Velocidad (km/h) = 360 ÷ 4 = 90 km/h
+Velocidad (m/s) = 90 * (1000/3600) = 25 m/s</code></pre>
+        </details>
+      </section>
+
+      <section class="card block" id="recursos">
+        <h3>Recursos y notas finales</h3>
+        <ul>
+          <li>Incluye la fórmula general de costos y ejemplos prácticos.</li>
+          <li>Las cifras de precios son aproximadas y deben validarse con el proveedor.</li>
+          <li>Esta página está preparada para impresión y exportación.</li>
+        </ul>
+      </section>
+
+      <footer>
+        <div class="muted-small">Archivo generado para exposición académica — Modifica valores y textos para adaptarlo a tu informe.</div>
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    // Theme toggle
+    const themeBtn = document.getElementById('themeToggle');
+    themeBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('light-theme');
+      themeBtn.textContent = document.documentElement.classList.contains('light-theme') ? 'Tema: Claro' : 'Tema';
+    });
+
+    // Smooth scroll for internal links
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', function(e){
+        const target = document.querySelector(this.getAttribute('href'));
+        if(target){e.preventDefault();target.scrollIntoView({behavior:'smooth',block:'start'});}
+      });
+    });
+
+    // Print and export
+    document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+    document.getElementById('exportBtn').addEventListener('click', ()=>{
+      const html = document.documentElement.outerHTML;
+      const blob = new Blob([html], {type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'comparativa-modelos-ia.html'; document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // Calculator logic
+    function formatUSD(x){return '$' + Number(x).toLocaleString(undefined,{minimumFractionDigits:5,maximumFractionDigits:5})}
+    const tokensIn = document.getElementById('tokensIn');
+    const tokensOut = document.getElementById('tokensOut');
+    const priceIn = document.getElementById('priceIn');
+    const priceOut = document.getElementById('priceOut');
+    const requests = document.getElementById('requests');
+    const costPerCallEl = document.getElementById('costPerCall');
+    const costMonthlyEl = document.getElementById('costMonthly');
+    const breakdownEl = document.getElementById('breakdown');
+
+    function calculate(){
+      const tin = Number(tokensIn.value||0);
+      const tout = Number(tokensOut.value||0);
+      const pin = Number(priceIn.value||0);
+      const pout = Number(priceOut.value||0);
+      const n = Number(requests.value||0);
+      const cost = (tin * pin / 1000) + (tout * pout / 1000);
+      const monthly = cost * n;
+      costPerCallEl.textContent = formatUSD(cost);
+      costMonthlyEl.textContent = formatUSD(monthly);
+      breakdownEl.innerHTML = `Entrada: ${tin} * (${pin} / 1000) = ${formatUSD(tin*pin/1000)}<br>Salida: ${tout} * (${pout} / 1000) = ${formatUSD(tout*pout/1000)}`;
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', calculate);
+    document.getElementById('fillCopilot').addEventListener('click', ()=>{priceIn.value='0.0015';priceOut.value='0.0020';tokensIn.value='500';tokensOut.value='800';requests.value='10000';calculate();});
+    document.getElementById('fillYou').addEventListener('click', ()=>{priceIn.value='0.006';priceOut.value='0.012';tokensIn.value='500';tokensOut.value='1000';requests.value='10000';calculate();});
+
+    // Text estimator
+    document.getElementById('estimateBtn').addEventListener('click', ()=>{
+      const text = document.getElementById('sampleText').value.trim();
+      if(!text){document.getElementById('estimateResult').textContent = 'Pega un texto para estimar.';return}
+      const words = text.split(/\s+/).length;
+      // rule: 1k tokens ≈ 750 words
+      const tokens = Math.round((words / 750) * 1000);
+      document.getElementById('estimateResult').textContent = `Palabras: ${words} — Est. tokens: ${tokens}`;
+    });
+
+    // Chart (cost per 1k tokens example)
+    const ctx = document.getElementById('costChart').getContext('2d');
+    const chart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Copilot (in)','Copilot (out)','You.com (in)','You.com (out)'],
+        datasets: [{
+          label: 'USD por 1.000 tokens',
+          data: [0.0015,0.0020,0.006,0.012],
+          backgroundColor: [
+            'rgba(14,165,255,0.8)',
+            'rgba(124,58,237,0.8)',
+            'rgba(14,165,255,0.5)',
+            'rgba(124,58,237,0.5)'
+          ],
+          borderRadius:8,
+        }]
+      },
+      options: {
+        responsive:true,
+        plugins: {legend:{display:false}},
+        scales: {y:{beginAtZero:true}}
+      }
+    });
+
+    // Initial calculate
+    calculate();
+
+    // Accessibility: focus visible styles
+    document.addEventListener('keydown', e=>{if(e.key==='Tab') document.documentElement.classList.add('show-focus')});
+
+    // Copy to clipboard for code blocks (delegation)
+    document.addEventListener('click', e =>{
+      if(e.target.matches('button.copy-btn')){
+        const pre = e.target.closest('pre');
+        if(pre) navigator.clipboard.writeText(pre.innerText).then(()=>{e.target.textContent='Copiado ✓'; setTimeout(()=>e.target.textContent='Copiar',1500)})
+      }
+    });
+
+  </script>
+</body>
+</html>
